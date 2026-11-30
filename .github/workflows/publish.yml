@@ -29,7 +29,30 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run refresh
+      # The full refresh needs NSE, which often turns GitHub's servers away (a timeout). Secrets for the sealed cache:
+      # the same INVEST_USER and INVEST_PASS.
+      - name: Full refresh
+        id: refresh
+        run: npm run refresh
+        continue-on-error: true
+        env:
+          INVEST_USER: ${{ secrets.INVEST_USER }}
+          INVEST_PASS: ${{ secrets.INVEST_PASS }}
+      - name: Keep this refresh as the fallback for days NSE is blocked
+        if: steps.refresh.outcome == 'success'
+        run: node scripts/cache.ts save
+        env:
+          INVEST_USER: ${{ secrets.INVEST_USER }}
+          INVEST_PASS: ${{ secrets.INVEST_PASS }}
+      - name: NSE blocked, so use the last full refresh and bring its prices up to date
+        if: steps.refresh.outcome != 'success'
+        run: |
+          node scripts/cache.ts restore
+          npm run update
+          npm run market
+        env:
+          INVEST_USER: ${{ secrets.INVEST_USER }}
+          INVEST_PASS: ${{ secrets.INVEST_PASS }}
       # investMental, the simulated fund. It trades in the afternoon session (invest.yml, 14:00 IST); this run, after the
       # close, restates the day's value with the closing prices, makes the day's trades at the close if the afternoon
       # run was missed, and publishes. It continues from investMental/data, so it is safe to run any number of times a
@@ -47,7 +70,7 @@ jobs:
       # NAV history and news log. Saving them keeps them for the next run.
       - name: Save the data the refresh added
         run: |
-          files="data/repo-history.json data/fii-dii-daily.json data/holdings.json investMental/data/state.enc.json public/data/invest/invest.enc.json"
+          files="data/repo-history.json data/fii-dii-daily.json data/holdings.json data/app.cache.enc.json investMental/data/state.enc.json public/data/invest/invest.enc.json"
           git add $files
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
