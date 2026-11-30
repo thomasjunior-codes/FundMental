@@ -1,0 +1,40 @@
+{
+  "name": "dashboard-for-stocks",
+  "private": true,
+  "version": "0.5.2",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "refresh": "node scripts/refresh.ts",
+    "update": "node scripts/update.ts",
+    "market": "node scripts/market.ts",
+    "data": "npm run update && npm run market",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build && node scripts/seal.ts",
+    "preview": "vite preview",
+    "test": "node --test \"tests/*.test.ts\" \"investMental/tests/*.test.ts\"",
+    "invest": "node investMental/engine/run.ts",
+    "invest:backtest": "node investMental/engine/backtest.ts",
+    "invest:login": "node investMental/engine/credentials.ts",
+    "invest:backup": "node investMental/engine/backup.ts export",
+    "invest:restore": "node investMental/engine/backup.ts restore",
+    "apk:fresh": "npm run invest && npm run apk",
+    "apk": "node scripts/apk.mjs",
+    "android:assets": "node scripts/android-assets.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.3",
+    "@types/node": "^24.0.0",
+    "sharp": "^0.35.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.4"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.5.3"
+  }
+}

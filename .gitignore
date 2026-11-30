@@ -1,0 +1,30 @@
+node_modules/
+dist/
+.DS_Store
+# Written by `npm run refresh`; the GitHub workflow rebuilds it every day
+public/data/snapshot.json
+public/data/about.json
+public/data/equities.json
+public/data/quotes.json
+
+# Android: APKs built by npm run apk
+builds/
+
+# Your portfolio, written by the dev server (private; never commit it)
+data/portfolio.json
+data/portfolio.json.tmp
+investMental/.cache/
+# Backups of the fund, and the files a restore replaced
+investMental/backups/
+investMental/data/before-restore/
+
+# The fund's data is public-repo safe only because it is ENCRYPTED. Never commit its login, or any readable copy of it.
+investMental/.credentials.json
+investMental/data/ledger.json
+investMental/data/nav.json
+investMental/data/trades.json
+investMental/data/journal.json
+investMental/data/news-log.json
+investMental/data/decision.json
+public/data/invest/*
+!public/data/invest/invest.enc.json

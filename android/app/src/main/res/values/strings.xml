@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FundMental</string>
+    <string name="title_activity_main">FundMental</string>
+    <string name="package_name">com.buttermilkstudios.fundmental</string>
+    <string name="custom_url_scheme">com.buttermilkstudios.fundmental</string>
+</resources>

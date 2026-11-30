@@ -1,0 +1,28 @@
+{
+  "note": "Dated events the market is known to react to. RBI repo-rate changes before 2020 are listed here; from 2020 they are read from ../data/repo-history.json, which the main dashboard keeps current. Dates that fall on a market holiday count from the next trading day.",
+  "repo": [
+    { "date": "2012-04-17", "rate": 8.0 },
+    { "date": "2013-01-29", "rate": 7.75 },
+    { "date": "2013-03-19", "rate": 7.5 },
+    { "date": "2013-05-03", "rate": 7.25 },
+    { "date": "2013-09-20", "rate": 7.5 },
+    { "date": "2013-10-29", "rate": 7.75 },
+    { "date": "2014-01-28", "rate": 8.0 },
+    { "date": "2015-01-15", "rate": 7.75 },
+    { "date": "2015-03-04", "rate": 7.5 },
+    { "date": "2015-06-02", "rate": 7.25 },
+    { "date": "2015-09-29", "rate": 6.75 },
+    { "date": "2016-04-05", "rate": 6.5 },
+    { "date": "2016-10-04", "rate": 6.25 },
+    { "date": "2017-08-02", "rate": 6.0 },
+    { "date": "2018-06-06", "rate": 6.25 },
+    { "date": "2018-08-01", "rate": 6.5 },
+    { "date": "2019-02-07", "rate": 6.25 },
+    { "date": "2019-04-04", "rate": 6.0 },
+    { "date": "2019-06-06", "rate": 5.75 },
+    { "date": "2019-08-07", "rate": 5.4 },
+    { "date": "2019-10-04", "rate": 5.15 }
+  ],
+  "budgets": ["2012-03-16", "2013-02-28", "2014-07-10", "2015-02-28", "2016-02-29", "2017-02-01", "2018-02-01", "2019-07-05", "2020-02-01", "2021-02-01", "2022-02-01", "2023-02-01", "2024-07-23", "2025-02-01"],
+  "elections": ["2014-05-16", "2019-05-23", "2024-06-04"]
+}

@@ -1,0 +1,51 @@
+# Runs the investMental fund once each weekday afternoon, so it makes its trades during the session, before the
+# 3:30 pm close, with nobody watching. It reads the live prices and the news, decides, and fills at the live price.
+# The 18:00 IST run in publish.yml restates the day's value with the closing prices and publishes the site.
+name: investMental afternoon run
+
+on:
+  schedule:
+    # 14:00 IST. GitHub starts scheduled jobs late, often by 10 to 40 minutes, so this lands the trades around
+    # 14:30 to 15:00 IST. An earlier start leaves room for that delay; a later one risks missing the close.
+    - cron: '30 8 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write # to save the fund's ledger, trade log and NAV history
+
+# The same group as publish.yml: both commit the fund's files, so they run one after the other.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  invest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The repository and the site are public, so the fund's data is encrypted. This check fails the run if a readable
+      # copy was ever committed.
+      - name: Check no readable fund data is tracked
+        run: node --test investMental/tests/secrets.test.ts
+      # The login is two repository secrets: Settings → Secrets and variables → Actions → INVEST_USER and INVEST_PASS.
+      - name: Run the fund
+        run: npm run invest
+        env:
+          INVEST_USER: ${{ secrets.INVEST_USER }}
+          INVEST_PASS: ${{ secrets.INVEST_PASS }}
+      - name: Save the fund's files
+        run: |
+          git add investMental/data/state.enc.json public/data/invest/invest.enc.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "investMental: afternoon run $(date -u +%Y-%m-%d)"
+            git pull --rebase
+            git push
+          fi

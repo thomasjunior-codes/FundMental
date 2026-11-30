@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The FundMental mark (same as scripts/android-assets.mjs): three rising bars and an up-trend line ending in a green dot.
+     Drawn on the 108dp adaptive-icon grid; everything sits inside the 66dp safe zone. Also the splash screen icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#3987E5" android:fillAlpha="0.35" android:pathData="M31,62h9v12h-9z" />
+    <path android:fillColor="#3987E5" android:fillAlpha="0.35" android:pathData="M44,55h9v19h-9z" />
+    <path android:fillColor="#3987E5" android:fillAlpha="0.35" android:pathData="M57,47h9v27h-9z" />
+    <path
+        android:pathData="M30,60L45,48L56,54L76,34"
+        android:strokeWidth="5.5"
+        android:strokeColor="#3987E5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M70.5,34a5.5,5.5 0,1 0,11 0a5.5,5.5 0,1 0,-11 0"
+        android:fillColor="#3DBB3D"
+        android:strokeColor="#0E1116"
+        android:strokeWidth="2" />
+</vector>

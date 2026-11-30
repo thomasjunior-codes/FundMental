@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="NSE stocks with PE under 20 and debt to equity under 0.5: near their lows, below the 200-day average, with rupee and repo rate signals." />
+    <meta name="color-scheme" content="light dark" />
+    <title>FundMental</title>
+    <script>
+      // Set the theme before anything draws, so a dark choice doesn't flash light. src/ui/theme.ts takes over after.
+      try {
+        var t = localStorage.getItem('fm.theme');
+        var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <p class="boot">Loading…</p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,141 @@
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('../assets/fonts/chakra-petch-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist';
+  src: url('../assets/fonts/geist-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Only the rupee sign from Geist's extended set, so ₹ matches the type instead of the system font. */
+@font-face {
+  font-family: 'Geist';
+  src: url('../assets/fonts/geist-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20B9;
+}
+
+/* Light by default. src/ui/theme.ts sets data-theme from the header switch (System, Light or Dark),
+   so the dark values live in one place. Same family as DividendMonitor. */
+:root {
+  color-scheme: light;
+
+  --page: #f3f5f8;
+  --card: #ffffff;
+  --card-2: #eef1f5;
+  --line: #dde3ea;
+
+  --ink: #14181f;
+  --ink-2: #4f5a67;
+  --ink-3: #6b7684;
+
+  --accent: #2563eb;
+  --accent-wash: rgba(37, 99, 235, 0.1);
+
+  /* Chart: series 1 and 2 (validated against the card surface), hairline grid */
+  --series: #2a78d6;
+  --series-wash: rgba(42, 120, 214, 0.1);
+  --series-2: #eb6834;
+  --grid: #e8ecf1;
+  --axis: #c3cad3;
+  --reference: #898781;
+
+  /* Money flows: the diverging pair, blue for net buying and red for net selling (validated on the card) */
+  --flow-in: #2a78d6;
+  --flow-out: #e34948;
+
+  /* Sector pie: categorical slots 1–5 in fixed order (validated adjacent pairs), then Other in gray */
+  --cat-1: #2a78d6;
+  --cat-2: #eb6834;
+  --cat-3: #1baf7a;
+  --cat-4: #eda100;
+  --cat-5: #e87ba4;
+  --cat-other: #a9b1bb;
+
+  /* Status: always beside an arrow or icon and words */
+  --good: #0ca30c;
+  --good-ink: #006300;
+  --good-wash: rgba(12, 163, 12, 0.1);
+  --bad: #d03b3b;
+  --bad-ink: #b42323;
+  --bad-wash: rgba(208, 59, 59, 0.09);
+  --neutral: #898781;
+  --neutral-wash: rgba(137, 135, 129, 0.12);
+
+  --brand: 'Chakra Petch', 'Geist', system-ui, sans-serif;
+  --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --t-xs: 12px;
+  --t-sm: 13px;
+  --t-md: 14px;
+  --t-lg: 16px;
+  --t-xl: 20px;
+  --t-hero: 32px;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+
+  --radius: 12px;
+
+  /* Android app: room for the status and navigation bars (Capacitor sets --safe-area-inset-*) */
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --shadow: 0 1px 2px rgba(20, 24, 31, 0.06);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --page: #0e1116;
+  --card: #161b22;
+  --card-2: #1f2630;
+  --line: #2b3340;
+
+  --ink: #e8edf2;
+  --ink-2: #a3aebb;
+  --ink-3: #7f8b98;
+
+  --accent: #6ea2ff;
+  --accent-wash: rgba(110, 162, 255, 0.14);
+
+  --series: #3987e5;
+  --series-wash: rgba(57, 135, 229, 0.12);
+  --series-2: #d95926;
+  --grid: #232a33;
+  --axis: #39424e;
+  --reference: #7f8b98;
+
+  --flow-in: #3987e5;
+  --flow-out: #e66767;
+
+  --cat-1: #3987e5;
+  --cat-2: #d95926;
+  --cat-3: #199e70;
+  --cat-4: #c98500;
+  --cat-5: #d55181;
+  --cat-other: #4f5966;
+
+  --good-ink: #3dbb3d;
+  --good-wash: rgba(12, 163, 12, 0.16);
+  --bad-ink: #ff7b72;
+  --bad-wash: rgba(208, 59, 59, 0.18);
+  --neutral-wash: rgba(137, 135, 129, 0.18);
+
+  --shadow: none;
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page's dark surface and accent (src/styles/tokens.css). -->
+    <color name="ink">#0E1116</color>
+    <color name="accent">#3987E5</color>
+</resources>

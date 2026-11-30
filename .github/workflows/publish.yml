@@ -1,0 +1,77 @@
+# Refreshes the data after each trading day and publishes the dashboard to GitHub Pages.
+# One-time setup: repository Settings → Pages → Build and deployment → Source: GitHub Actions.
+name: Refresh and publish
+
+on:
+  schedule:
+    - cron: '30 12 * * 1-5' # 18:00 IST, Monday to Friday, after NSE closes
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write # to save data/repo-history.json when RBI changes the rate
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run refresh
+      # investMental, the simulated fund. It trades in the afternoon session (invest.yml, 14:00 IST); this run, after the
+      # close, restates the day's value with the closing prices, makes the day's trades at the close if the afternoon
+      # run was missed, and publishes. It continues from investMental/data, so it is safe to run any number of times a
+      # day. If Yahoo or the news feeds are down it fails, the site keeps the fund's last published state, and the next
+      # run catches up on the days it missed.
+      - name: Run the investMental fund
+        run: npm run invest
+        env:
+          INVEST_USER: ${{ secrets.INVEST_USER }}
+          INVEST_PASS: ${{ secrets.INVEST_PASS }}
+        continue-on-error: true
+        timeout-minutes: 25
+      # The refresh adds to these files: a repo rate change, the day's FII/DII flows (NSE only publishes the
+      # latest day, so this is the history), and newly filed shareholding splits. The fund adds its ledger, trade log,
+      # NAV history and news log. Saving them keeps them for the next run.
+      - name: Save the data the refresh added
+        run: |
+          files="data/repo-history.json data/fii-dii-daily.json data/holdings.json investMental/data/state.enc.json public/data/invest/invest.enc.json"
+          git add $files
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Data: flows, holdings and rates for $(date -u +%Y-%m-%d)"
+            git pull --rebase
+            git push
+          fi
+      # The build seals every data file with the login, so the published site carries only encrypted data. Without the
+      # two secrets the build fails, rather than publish anything readable.
+      - run: npm run build
+        env:
+          INVEST_USER: ${{ secrets.INVEST_USER }}
+          INVEST_PASS: ${{ secrets.INVEST_PASS }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
