@@ -35,6 +35,8 @@ export interface Col<T> {
   /** Shown in a tooltip on the heading. */
   hint?: string;
   className?: string;
+  /** Makes the heading a button that sorts the table by this value (numbers high to low first, text A to Z first). */
+  sort?: (row: T) => number | string | null | undefined;
 }
 
 /** A table that scrolls sideways on a narrow screen, with an optional "show all" for long lists. */
@@ -42,17 +44,49 @@ export function dataTable<T>(cols: Col<T>[], rows: T[], o: { empty: string; limi
   if (!rows.length) return h('p', { className: 'empty muted', text: o.empty });
   const limit = o.limit ?? Infinity;
   const body = h('tbody');
+  let shown = rows;
+  let sortBy = -1;
+  let desc = false;
+  const heads: HTMLElement[] = [];
   const render = (all: boolean) =>
     body.replaceChildren(
-      ...rows.slice(0, all ? rows.length : limit).map((r, i) =>
+      ...shown.slice(0, all ? shown.length : limit).map((r, i) =>
         h('tr', null, ...cols.map((c) => h('td', { className: `${c.num ? 'num' : ''} ${c.className ?? ''}`.trim() }, c.cell(r, i)))),
       ),
     );
+  let all = false;
+  const resort = (i: number) => {
+    const key = cols[i].sort!;
+    desc = sortBy === i ? !desc : !!cols[i].num;
+    sortBy = i;
+    const val = (r: T) => key(r) ?? (desc ? -Infinity : Infinity);
+    shown = [...rows].sort((a, b) => {
+      const [x, y] = [val(a), val(b)];
+      const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'en', { numeric: true });
+      return desc ? -c : c;
+    });
+    heads.forEach((th, j) => {
+      th.setAttribute('aria-sort', j === i ? (desc ? 'descending' : 'ascending') : 'none');
+      const arrow = th.querySelector('.im-arrow');
+      if (arrow) arrow.textContent = j === i ? (desc ? ' ▼' : ' ▲') : '';
+    });
+    render(all);
+  };
   render(false);
   const table = h(
     'table',
     { className: `im-table ${o.className ?? ''}`.trim(), 'aria-label': o.label },
-    h('thead', null, h('tr', null, ...cols.map((c) => h('th', { className: `${c.num ? 'num' : ''} ${c.className ?? ''}`.trim(), title: c.hint, scope: 'col', text: c.head })))),
+    h('thead', null, h('tr', null, ...cols.map((c, i) => {
+          const th = h('th', { className: `${c.num ? 'num' : ''} ${c.className ?? ''}`.trim(), title: c.hint, scope: 'col' });
+          if (c.sort) {
+            const b = h('button', { type: 'button', className: 'im-sort', title: `Sort by ${c.head.toLowerCase()}` }, c.head, h('span', { className: 'im-arrow', 'aria-hidden': 'true' }));
+            b.addEventListener('click', () => resort(i));
+            th.append(b);
+            th.setAttribute('aria-sort', 'none');
+          } else th.textContent = c.head;
+          heads[i] = th;
+          return th;
+        }))),
     body,
   );
   const wrap = h('div', { className: 'im-scroll' }, table);
@@ -61,6 +95,7 @@ export function dataTable<T>(cols: Col<T>[], rows: T[], o: { empty: string; limi
   let open = false;
   more.addEventListener('click', () => {
     open = !open;
+    all = open;
     render(open);
     more.textContent = open ? 'Show fewer' : `Show all ${rows.length.toLocaleString('en-IN')}`;
     more.setAttribute('aria-expanded', String(open));

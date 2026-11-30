@@ -571,3 +571,44 @@
   margin-left: var(--s2);
   padding: 1px 9px;
 }
+
+/* ---------- Sortable headings and the trade date filter ---------- */
+
+.im-sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.im-sort:hover,
+th[aria-sort='ascending'] .im-sort,
+th[aria-sort='descending'] .im-sort {
+  color: var(--accent);
+}
+
+.im-arrow {
+  font-size: 9px;
+}
+
+.im-select {
+  max-width: 190px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-sm);
+}
+
+.im-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+}

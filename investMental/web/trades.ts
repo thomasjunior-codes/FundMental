@@ -1,6 +1,7 @@
 import { h } from '../../src/ui/dom.ts';
 import { card, chip } from '../../src/ui/parts.ts';
 import type { Trade } from '../src/types.ts';
+import { DATE_FILTERS, dateWindow, type DateFilter } from './range.ts';
 import type { InvestData } from './types.ts';
 import { copyButton, csv, dataTable, fmtDate, num, pct, periodName, plural, rs, signed, signedRs, stats, tag } from './ui.ts';
 
@@ -123,24 +124,35 @@ function log(d: InvestData): HTMLElement {
   const labels: [Filter, string][] = [['all', 'All'], ['buy', 'Buys'], ['sell', 'Sells'], ['stop', 'Stops and risk exits']];
   const buttons = labels.map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(k === filter), text: t }));
   const search = h('input', { type: 'search', className: 'search', placeholder: 'Find a stock', 'aria-label': 'Find a stock in the trade log' });
+  // Date filter, in the card's top-right corner: presets (the Indian financial year runs April to March) or two dates.
+  let dateKind: DateFilter = 'all';
+  const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+  const from = h('input', { type: 'date', className: 'im-select', 'aria-label': 'From date' });
+  const to = h('input', { type: 'date', className: 'im-select', 'aria-label': 'To date' });
+  const custom = h('div', { className: 'im-dates', hidden: true }, 'From ', from, ' to ', to);
+  const picker = h('select', { className: 'im-select', 'aria-label': 'Show trades from' }, ...DATE_FILTERS.map(([k, label]) => h('option', { value: k, text: label })));
+  const inDates = (d: string) => {
+    const w = dateKind === 'custom' ? { from: from.value || '0000-00-00', to: to.value || '9999-99-99' } : dateWindow(dateKind, today);
+    return !w || (d >= w.from && d <= w.to);
+  };
   const visible = () =>
-    all.filter((t) => (filter === 'all' ? true : filter === 'buy' ? t.side === 'BUY' : filter === 'sell' ? t.side === 'SELL' : t.tag === 'stop' || t.tag === 'risk-off' || t.tag === 'news') && (!query || `${t.symbol} ${t.name}`.toLowerCase().includes(query)));
+    all.filter((t) => inDates(t.date) && (filter === 'all' ? true : filter === 'buy' ? t.side === 'BUY' : filter === 'sell' ? t.side === 'SELL' : t.tag === 'stop' || t.tag === 'risk-off' || t.tag === 'news') && (!query || `${t.symbol} ${t.name}`.toLowerCase().includes(query)));
   const draw = () => {
     const rows = visible();
     holder.replaceChildren(
       h('p', { className: 'list-count muted', text: `${plural(rows.length, 'trade')}${rows.length !== all.length ? ` of ${all.length}` : ''}` }),
       dataTable<Trade>(
         [
-          { head: '#', cell: (t) => String(t.id), num: true },
-          { head: 'Filled', cell: (t) => fmtDate(t.date), hint: 'The day the order was filled. In the afternoon session it is decided and filled the same day; in next-open mode it was decided after the close before' },
+          { head: '#', sort: (t) => t.id, cell: (t) => String(t.id), num: true },
+          { head: 'Filled', sort: (t) => t.date, cell: (t) => fmtDate(t.date), hint: 'The day the order was filled. In the afternoon session it is decided and filled the same day; in next-open mode it was decided after the close before' },
           { head: '', cell: (t) => chip(t.side === 'BUY' ? 'up' : 'down', t.side === 'BUY' ? 'good' : 'bad', t.side === 'BUY' ? 'Buy' : 'Sell') },
-          { head: 'Stock', cell: (t) => h('div', { className: 'sym' }, h('div', { className: 'sym-top' }, h('strong', { text: t.symbol })), h('span', { className: 'sym-name', text: t.name })) },
-          { head: 'Shares', cell: (t) => t.qty.toLocaleString('en-IN'), num: true },
-          { head: 'Price', cell: (t) => rs(Math.round(t.price * 100) / 100), num: true },
-          { head: 'Value', cell: (t) => rs(t.value), num: true },
-          { head: 'Charges', cell: (t) => h('span', { title: CHARGE_LABELS.map(([k, l]) => `${l}: ${rs(t.charges[k])}`).join('\n'), text: rs(t.charges.total) }), num: true, hint: 'Hover a figure for the breakdown' },
-          { head: 'Profit or loss', cell: (t) => (t.realized == null ? '' : h('span', null, signed(t.realized, signedRs(t.realized)), ' ', h('span', { className: 'muted', text: `(${pct(t.realizedPct ?? 0, true)})` }))), num: true, hint: 'On a sale, after all charges' },
-          { head: 'Held', cell: (t) => (t.heldDays == null ? '' : `${t.heldDays} d`), num: true },
+          { head: 'Stock', sort: (t) => t.symbol, cell: (t) => h('div', { className: 'sym' }, h('div', { className: 'sym-top' }, h('strong', { text: t.symbol })), h('span', { className: 'sym-name', text: t.name })) },
+          { head: 'Shares', sort: (t) => t.qty, cell: (t) => t.qty.toLocaleString('en-IN'), num: true },
+          { head: 'Price', sort: (t) => t.price, cell: (t) => rs(Math.round(t.price * 100) / 100), num: true },
+          { head: 'Value', sort: (t) => t.value, cell: (t) => rs(t.value), num: true },
+          { head: 'Charges', sort: (t) => t.charges.total, cell: (t) => h('span', { title: CHARGE_LABELS.map(([k, l]) => `${l}: ${rs(t.charges[k])}`).join('\n'), text: rs(t.charges.total) }), num: true, hint: 'Hover a figure for the breakdown' },
+          { head: 'Profit or loss', sort: (t) => t.realized, cell: (t) => (t.realized == null ? '' : h('span', null, signed(t.realized, signedRs(t.realized)), ' ', h('span', { className: 'muted', text: `(${pct(t.realizedPct ?? 0, true)})` }))), num: true, hint: 'On a sale, after all charges' },
+          { head: 'Held', sort: (t) => t.heldDays, cell: (t) => (t.heldDays == null ? '' : `${t.heldDays} d`), num: true },
           { head: 'Why', cell: (t) => h('span', { className: 'im-why', title: t.reason }, tag(KINDS[t.tag] ?? t.tag), ' ', t.reason), className: 'im-wide' },
         ],
         rows,
@@ -155,14 +167,21 @@ function log(d: InvestData): HTMLElement {
       draw();
     }),
   );
+  picker.addEventListener('change', () => {
+    dateKind = picker.value as DateFilter;
+    custom.hidden = dateKind !== 'custom';
+    draw();
+  });
+  from.addEventListener('change', draw);
+  to.addEventListener('change', draw);
   search.addEventListener('input', () => {
     query = search.value.trim().toLowerCase();
     draw();
   });
   draw();
   return card(
-    { id: 'invest-log', title: 'Every trade', count: all.length, note: 'Each trade the fund has made, newest first, with the reason it gave when it decided. Nothing is hidden or edited afterwards.' },
-    h('div', { className: 'im-filters' }, h('div', { className: 'seg seg-sm', role: 'group', 'aria-label': 'Which trades to show' }, buttons), search, all.length ? copyButton('Copy as CSV', () => tradesCsv(all)) : ''),
+    { id: 'invest-log', title: 'Every trade', count: all.length, badge: h('div', { className: 'im-dates' }, picker, custom), note: 'Each trade the fund has made, newest first, with the reason it gave when it decided. Nothing is hidden or edited afterwards.' },
+    h('div', { className: 'im-filters' }, h('div', { className: 'seg seg-sm', role: 'group', 'aria-label': 'Which trades to show' }, buttons), search, all.length ? copyButton('Copy as CSV', () => tradesCsv(visible())) : ''),
     holder,
   );
 }

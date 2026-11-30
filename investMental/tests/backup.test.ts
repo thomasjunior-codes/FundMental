@@ -109,3 +109,15 @@ test('months back are clamped to short months, and axes suit the span', () => {
   assert.equal(pctAxis(0.5)(-0.25), '−25%');
   assert.equal(pctAxis(0.05)(0), '0.0%');
 });
+
+test('date filters: the last 30 and 90 days, and this and the past Indian financial year', async () => {
+  const { dateWindow } = await import('../web/range.ts');
+  assert.equal(dateWindow('all', '2026-11-30'), null);
+  assert.deepEqual(dateWindow('30d', '2026-11-30'), { from: '2026-10-31', to: '2026-11-30' });
+  assert.deepEqual(dateWindow('90d', '2026-11-30'), { from: '2026-09-01', to: '2026-11-30' });
+  assert.deepEqual(dateWindow('fy', '2026-11-30'), { from: '2026-04-01', to: '2027-03-31' });
+  assert.deepEqual(dateWindow('pfy', '2026-11-30'), { from: '2025-04-01', to: '2026-03-31' });
+  // January to March still belongs to the financial year that began the April before.
+  assert.deepEqual(dateWindow('fy', '2027-02-10'), { from: '2026-04-01', to: '2027-03-31' });
+  assert.deepEqual(dateWindow('pfy', '2027-04-01'), { from: '2026-04-01', to: '2027-03-31' });
+});

@@ -49,3 +49,26 @@ export function pctAxis(span: number): (v: number) => string {
   const digits = span < 0.02 ? 2 : span < 0.2 ? 1 : 0;
   return (v) => `${Math.abs(v) < 1e-12 ? '' : v > 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(digits)}%`;
 }
+
+export const DATE_FILTERS = [
+  ['all', 'All dates'],
+  ['30d', 'Last 30 days'],
+  ['90d', 'Last 90 days'],
+  ['fy', 'This financial year'],
+  ['pfy', 'Past financial year'],
+  ['custom', 'Choose dates…'],
+] as const;
+export type DateFilter = (typeof DATE_FILTERS)[number][0];
+
+/**
+ * The first and last day (inclusive, YYYY-MM-DD) a date filter covers, or null for no limit. The Indian financial year
+ * runs 1 April to 31 March: from 1 April 2026 it is FY 2026-27, and the past one is 2025-26.
+ */
+export function dateWindow(kind: DateFilter, today: string): { from: string; to: string } | null {
+  if (kind === 'all' || kind === 'custom') return null;
+  if (kind === '30d') return { from: addDays(today, -30), to: today };
+  if (kind === '90d') return { from: addDays(today, -90), to: today };
+  const y = Number(today.slice(0, 4)) - (Number(today.slice(5, 7)) < 4 ? 1 : 0);
+  const s = kind === 'fy' ? y : y - 1;
+  return { from: `${s}-04-01`, to: `${s + 1}-03-31` };
+}
