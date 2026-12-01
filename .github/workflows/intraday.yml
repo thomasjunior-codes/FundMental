@@ -1,0 +1,75 @@
+# Keeps the site current while the market is open: every 30 minutes from 09:20 to 15:30 IST it brings all stock prices,
+# PEs and valuations, the market widgets and the fund's value up to the live prices, and publishes. The full refresh
+# (company filings, promoter holdings, red flags) stays in publish.yml after the close; the stocks' financial data does
+# not change during the day, only their prices do.
+# The fund still decides and trades once a day (the first run after 11:00 IST, see invest.yml); these runs keep its
+# value, positions and stops up to date, and a stop-loss or a serious headline is acted on at the next run.
+# Needs the same Pages setting and secrets (INVEST_USER, INVEST_PASS) as publish.yml.
+name: Intraday prices
+
+on:
+  schedule:
+    - cron: '50 3 * * 1-5' # 09:20 IST, just after the open
+    - cron: '*/30 4-9 * * 1-5' # 09:30 to 15:00 IST, every half hour (GitHub may start a run 5 to 30 minutes late)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# The same group as publish.yml and invest.yml, so they never run at the same time. A run waiting behind another is
+# replaced by a newer one, so a slow day doesn't build up a queue.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      INVEST_USER: ${{ secrets.INVEST_USER }}
+      INVEST_PASS: ${{ secrets.INVEST_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Start from the last full refresh, then move every price to now (Yahoo, no NSE).
+      - name: Last full refresh, with prices brought to now
+        run: |
+          node scripts/cache.ts restore
+          npm run update
+      - name: Market widgets
+        run: npm run market
+        continue-on-error: true
+      - name: investMental fund
+        run: npm run invest
+        continue-on-error: true
+      - name: Save the fund's files
+        run: |
+          git add investMental/data/state.enc.json public/data/invest/invest.enc.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "investMental: intraday $(date -u +%Y-%m-%d\ %H:%M)"
+            git pull --rebase
+            git push
+          fi
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
