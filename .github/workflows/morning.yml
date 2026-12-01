@@ -1,0 +1,78 @@
+# A morning refresh, so the site is up to date before the market opens: the overnight US close, crude, the rupee and
+# India VIX, the latest FII/DII flows, the morning's news, and the fund's view of the day. The fund itself does not
+# trade now (it trades from 11:00 IST, in invest.yml); this run only reads and publishes.
+# Needs the same Pages setting and secrets (INVEST_USER, INVEST_PASS) as publish.yml.
+name: Morning refresh
+
+on:
+  schedule:
+    - cron: '0 3 * * 1-5' # 08:30 IST, Monday to Friday (GitHub may start it 10 to 40 minutes late)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# The same group as publish.yml and invest.yml, so they never run at the same time.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      INVEST_USER: ${{ secrets.INVEST_USER }}
+      INVEST_PASS: ${{ secrets.INVEST_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # NSE often turns GitHub's servers away; then the last full refresh (kept sealed in data/app.cache.enc.json) is
+      # brought up to date from Yahoo and the market widgets instead.
+      - name: Full refresh
+        id: refresh
+        run: npm run refresh
+        continue-on-error: true
+      - name: Keep this refresh as the fallback
+        if: steps.refresh.outcome == 'success'
+        run: node scripts/cache.ts save
+      - name: NSE blocked, so use the last full refresh and bring its prices up to date
+        if: steps.refresh.outcome != 'success'
+        run: |
+          node scripts/cache.ts restore
+          npm run update
+          npm run market
+      # Reads the morning's news and the macro picture for the page. Before 11:00 IST the fund makes no trades.
+      - name: Run the investMental fund
+        run: npm run invest
+        continue-on-error: true
+        timeout-minutes: 25
+      - name: Save the data the refresh added
+        run: |
+          git add data/repo-history.json data/fii-dii-daily.json data/holdings.json data/app.cache.enc.json investMental/data/state.enc.json public/data/invest/invest.enc.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Data: morning refresh $(date -u +%Y-%m-%d)"
+            git pull --rebase
+            git push
+          fi
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
