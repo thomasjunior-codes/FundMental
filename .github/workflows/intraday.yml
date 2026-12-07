@@ -51,12 +51,12 @@ jobs:
         continue-on-error: true
       - name: Save the fund's files
         run: |
-          git add investMental/data/state.enc.json public/data/invest/invest.enc.json
+          git add data/fii-dii-daily.json data/holdings.json data/repo-history.json investMental/data/state.enc.json public/data/invest/invest.enc.json
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "investMental: intraday $(date -u +%Y-%m-%d\ %H:%M)"
-            git pull --rebase
+            git pull --rebase --autostash
             git push
           fi
       - run: npm run build

@@ -76,7 +76,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Data: flows, holdings and rates for $(date -u +%Y-%m-%d)"
-            git pull --rebase
+            git pull --rebase --autostash
             git push
           fi
       # The build seals every data file with the login, so the published site carries only encrypted data. Without the
