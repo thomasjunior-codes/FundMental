@@ -2413,3 +2413,72 @@ th[aria-sort='descending'] .sort {
 .lock-bad {
   color: var(--bad-ink);
 }
+
+/* ---------- Guide (the README, in the app) ---------- */
+
+.md-card {
+  max-width: 860px;
+  line-height: 1.55;
+}
+
+.md h2,
+.md h3,
+.md h4,
+.md h5 {
+  margin: var(--s5) 0 var(--s2);
+  line-height: 1.25;
+}
+
+.md h2 {
+  font-size: var(--t-xl);
+}
+
+.md h3 {
+  font-size: var(--t-lg);
+}
+
+.md p,
+.md ul,
+.md ol {
+  margin: var(--s2) 0;
+}
+
+.md li {
+  margin: var(--s1) 0;
+}
+
+.md code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--card-2);
+  font: 12.5px / 1.4 ui-monospace, Menlo, Consolas, monospace;
+}
+
+.md pre {
+  padding: var(--s3);
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--card-2);
+}
+
+.md pre code {
+  padding: 0;
+  background: none;
+}
+
+.md-scroll {
+  overflow-x: auto;
+}
+
+.md table {
+  border-collapse: collapse;
+  font-size: var(--t-sm);
+}
+
+.md th,
+.md td {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}

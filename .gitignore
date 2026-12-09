@@ -28,3 +28,8 @@ investMental/data/news-log.json
 investMental/data/decision.json
 public/data/invest/*
 !public/data/invest/invest.enc.json
+
+# The READMEs describe the strategy, so they are not published in the repository: they are sealed into the app's Guide
+# page instead (npm run docs).
+README.md
+investMental/README.md

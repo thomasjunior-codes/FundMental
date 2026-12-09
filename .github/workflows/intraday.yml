@@ -1,16 +1,17 @@
-# Keeps the site current while the market is open: every 30 minutes from 09:20 to 15:30 IST it brings all stock prices,
-# PEs and valuations, the market widgets and the fund's value up to the live prices, and publishes. The full refresh
+# Keeps the site current while the market is open: three times a day (about 09:30, 12:30 and 14:45 IST) it brings all
+# stock prices, PEs and valuations, the market widgets and the fund's value up to the live prices, and publishes. The full refresh
 # (company filings, promoter holdings, red flags) stays in publish.yml after the close; the stocks' financial data does
 # not change during the day, only their prices do.
-# The fund still decides and trades once a day (the first run after 11:00 IST, see invest.yml); these runs keep its
-# value, positions and stops up to date, and a stop-loss or a serious headline is acted on at the next run.
+# The fund still decides and trades once a day (the first run after 11:00 IST, so the 12:30 one; invest.yml is a backup at
+# 14:00); the other runs keep its value, positions and stops up to date.
 # Needs the same Pages setting and secrets (INVEST_USER, INVEST_PASS) as publish.yml.
 name: Intraday prices
 
 on:
   schedule:
-    - cron: '50 3 * * 1-5' # 09:20 IST, just after the open
-    - cron: '*/30 4-9 * * 1-5' # 09:30 to 15:00 IST, every half hour (GitHub may start a run 5 to 30 minutes late)
+    - cron: '0 4 * * 1-5' # 09:30 IST, just after the open
+    - cron: '0 7 * * 1-5' # 12:30 IST, midday (the fund makes its day's trades on the first run after 11:00)
+    - cron: '15 9 * * 1-5' # 14:45 IST, before the close (GitHub may start a run 5 to 30 minutes late)
   workflow_dispatch:
 
 permissions:

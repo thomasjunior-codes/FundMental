@@ -2,6 +2,7 @@ import './styles/tokens.css';
 import './styles/app.css';
 import '../investMental/web/invest.css';
 import { backupPanel } from '../investMental/web/backup.ts';
+import { guideScreen } from './screens/guide.ts';
 import { investScreen } from '../investMental/web/screen.ts';
 import { loadSnapshotData, LockedError } from './data.ts';
 import { isUnlocked, lock } from './lib/vault.ts';
@@ -25,11 +26,11 @@ import { themeSwitch } from './ui/theme.ts';
 /** Prices older than this (calendar days) and the header says the data is out of date. */
 const STALE_DAYS = 4;
 
-type Page = 'home' | 'stocks' | 'etfs' | 'portfolio' | 'invest';
+type Page = 'home' | 'stocks' | 'etfs' | 'portfolio' | 'invest' | 'readme';
 
 function parseHash(): { name: Page; query: URLSearchParams } {
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
-  return { name: path === 'stocks' || path === 'etfs' || path === 'portfolio' || path === 'invest' ? path : 'home', query: new URLSearchParams(query) };
+  return { name: path === 'stocks' || path === 'etfs' || path === 'portfolio' || path === 'invest' || path === 'readme' ? path : 'home', query: new URLSearchParams(query) };
 }
 
 /** The raw data file the page shows (before prepareSnapshot), and the prepared copy. */
@@ -67,6 +68,7 @@ function shell(s: Snapshot | null): void {
     h('a', { href: '#/etfs', 'data-route': 'etfs' }, 'ETFs', s?.etfs?.length ? h('span', { className: 'count', text: s.etfs.length }) : ''),
     h('a', { href: '#/portfolio', 'data-route': 'portfolio' }, 'Portfolio', s && h('span', { className: 'count pf-count', text: loadHoldings().length || '' })),
     h('a', { href: '#/invest', 'data-route': 'invest', text: 'investMental' }),
+    h('a', { href: '#/readme', 'data-route': 'readme', text: 'Guide' }),
   ];
   main = h('main', { className: 'wrap', id: 'main' });
   status = h('p', { className: 'asof', 'aria-live': 'polite' });
@@ -163,8 +165,10 @@ function draw(name: Page, query: URLSearchParams): void {
         ? etfsScreen(snap.etfs ?? [], parseEtfState(query))
         : name === 'portfolio'
           ? portfolioScreen(snap)
-          : name === 'invest'
-            ? investScreen(query)
+          : name === 'readme'
+            ? guideScreen()
+            : name === 'invest'
+              ? investScreen(query)
             : homeScreen(snap),
   );
 }

@@ -9,8 +9,8 @@ import { deriveKey, fromBase64, open, toBase64, type Envelope } from '../../inve
 import { LIVE_SITE } from './site.ts';
 
 /** The two encrypted files: the app's data (stocks, prices, companies) and the investMental fund. */
-export type Vault = 'app' | 'invest';
-const FILE: Record<Vault, string> = { app: 'data/app.enc.json', invest: 'data/invest/invest.enc.json' };
+export type Vault = 'app' | 'invest' | 'docs';
+const FILE: Record<Vault, string> = { app: 'data/app.enc.json', invest: 'data/invest/invest.enc.json', docs: 'data/docs.enc.json' };
 
 /** The data is encrypted and this device has no working key. */
 export class LockedError extends Error {
